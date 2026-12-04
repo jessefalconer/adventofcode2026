@@ -7,18 +7,15 @@ counts = 0
 
 def match?(barcode, pattern_size)
   barcode.each_with_index
-    .reject { |colour, _slot| colour == ILLEGIBLE }
-    .group_by { |_colour, slot| slot % pattern_size }
-    .all? { |_offset, slots| slots.map(&:first).uniq.one? }
+    .reject { |colour, _| colour == ILLEGIBLE }
+    .group_by { |_, slot| slot % pattern_size }
+    .all? { |_, slots| slots.map(&:first).uniq.one? }
 end
 
 BARCODES.each do |barcode|
-  barcode_size = barcode.size
-  barcode_uniq = barcode.uniq
-  wildcardless_size = (barcode_uniq & COLOURS).size
+  wildcardless_size = (barcode.uniq & COLOURS).size
   pattern_min_size = [wildcardless_size, 1].max
-
-  counts += (pattern_min_size..barcode_size).find { match?(barcode, _1) }
+  counts += (pattern_min_size..barcode.size).find { match?(barcode, _1) }
 end
 
 puts counts
